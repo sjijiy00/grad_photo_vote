@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사진 투표 프로그램</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;     /* 회색빛이 도는 세련된 파란색 */
+            --bg: #e2e8f0;          /* 회색빛 섞인 차분한 하늘색/연회색 배경 */
+            --card-bg: #ffffff;
+            --best: #2e7d32;        /* 차분한 초록 */
+            --hold: #ed6c02;        /* 차분한 주황 */
+            --out: #d32f2f;         /* 차분한 빨강 */
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* 일반적이고 깔끔한 기본 고딕체 서체 지정 */
+            font-family: "Malgun Gothic", "맑은 고딕", apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: #333333;
+            padding: 24px 16px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            color: #1a202c;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .desc {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        
+        .input-group {
+            margin-bottom: 24px;
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+        
+        .progress-wrapper {
+            margin-bottom: 24px;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 6px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--primary);
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .photo-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            background: #ffffff;
+        }
+
+        .photo-info {
+            padding: 10px 14px;
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 14px;
+            color: #334155;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .photo-wrapper {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .photo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .btn-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 12px;
+            background: #ffffff;
+        }
+
+        .btn {
+            border: 1px solid #cbd5e1;
+            padding: 10px 0;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #ffffff;
+            font-size: 14px;
+            text-align: center;
+            color: #475569;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+        
+        .btn:hover {
+            background: #f8fafc;
+        }
+        
+        .btn-best.active { background: var(--best); color: white; border-color: var(--best); }
+        .btn-hold.active { background: var(--hold); color: white; border-color: var(--hold); }
+        .btn-out.active { background: var(--out); color: white; border-color: var(--out); }
+        
+        .submit-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #3a5b8a;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>사진 선호도 투표</h1>
+    <p class="desc">각 사진을 확인하신 후 의견을 선택해 주세요.</p>
+
+    <div class="input-group">
+        <label for="voter-name">투표자 이름</label>
+        <input type="text" id="voter-name" placeholder="이름을 입력하세요" required>
+    </div>
+
+    <div class="progress-wrapper">
+        <div class="progress-text" id="progress-text">진행도: 0 / 44</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+    </div>
+
+    <div id="photo-list"></div>
+
+    <button class="submit-btn" onclick="submitVotes()">투표 완료 및 결과 복사</button>
+</div>
+
+<script>
+    // 정확히 44장의 사진 배열 구성
+    const totalPhotosCount = 44;
+    const photos = [];
+    for (let i = 1; i <= totalPhotosCount; i++) {
+        photos.push(`photo${i}.jpg`);
+    }
+
+    const votes = {};
+
+    function renderPhotos() {
+        const listContainer = document.getElementById('photo-list');
+        photos.forEach((src, index) => {
+            const photoNum = index + 1;
+            const card = document.createElement('div');
+            card.className = 'photo-card';
+            card.innerHTML = `
+                <div class="photo-info">사진 ${photoNum} / ${totalPhotosCount}</div>
+                <div class="photo-wrapper">
+                    <img src="${src}" alt="사진 ${photoNum}" onerror="this.src='https://placehold.co/400x300?text=Photo+${photoNum}'">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-best" onclick="selectVote(${photoNum}, '베스트', this)">베스트</button>
+                    <button class="btn btn-hold" onclick="selectVote(${photoNum}, '보류', this)">보류</button>
+                    <button class="btn btn-out" onclick="selectVote(${photoNum}, '아웃', this)">아웃</button>
+                </div>
+            `;
+            listContainer.appendChild(card);
+        });
+    }
+
+    function selectVote(photoNum, type, element) {
+        votes[photoNum] = type;
+        
+        // 해당 사진 카드의 버튼들만 선택 해제
+        const buttons = element.parentElement.querySelectorAll('.btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        
+        // 클릭한 버튼만 활성화
+        element.classList.add('active');
+        
+        // 진행률 및 텍스트 업데이트
+        const votedCount = Object.keys(votes).length;
+        document.getElementById('progress').style.width = `${(votedCount / totalPhotosCount) * 100}%`;
+        document.getElementById('progress-text').innerText = `진행도: ${votedCount} / ${totalPhotosCount}`;
+    }
+
+    function submitVotes() {
+        const name = document.getElementById('voter-name').value.trim();
+        if (!name) {
+            alert('투표자 이름을 입력해주세요.');
+            document.getElementById('voter-name').focus();
+            return;
+        }
+
+        const votedCount = Object.keys(votes).length;
+        if (votedCount < totalPhotosCount) {
+            if(!confirm(`아직 투표하지 않은 사진이 있습니다. (${votedCount}/${totalPhotosCount})\n이대로 제출하고 결과를 복사할까요?`)) return;
+        }
+
+        // 결과 텍스트 생성
+        let resultText = `[투표 결과] ${name}님\n`;
+        photos.forEach((_, index) => {
+            const num = index + 1;
+            resultText += `${num}번: ${votes[num] || "미투표"}\n`;
+        });
+
+        // 클립보드 복사 기능
+        navigator.clipboard.writeText(resultText).then(() => {
+            alert(`투표가 완료되었습니다!\n결과가 클립보드에 복사되었습니다.\n\n카톡방 창에 [붙여넣기]하여 방장에게 전송해 주세요.`);
+        }).catch(err => {
+            alert('클립보드 자동 복사에 실패했습니다. 아래 결과를 수동으로 전체 복사해 주세요.\n\n' + resultText);
+        });
+    }
+
+    window.onload = renderPhotos;
+</script>
+</body>
+</html>
